@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #6366f1;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        /* Header Section */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: var(--surface);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .availability {
+            background: #eef2ff;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Form Section */
+        .park-form-container {
+            background: var(--surface);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .park-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        button.park-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        button.park-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        /* Grid Section */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .slot {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .slot:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .slot.occupied {
+            border-color: #fecaca;
+        }
+
+        .slot.free {
+            border-color: #d1fae5;
+        }
+
+        .slot-id {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            text-transform: uppercase;
+        }
+
+        .car-info {
+            margin-top: 10px;
+        }
+
+        .plate-number {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 5px 0;
+            color: var(--text-main);
+        }
+
+        .owner-name {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-bottom: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .occupied .status-badge { background: #fee2e2; color: var(--danger); }
+        .free .status-badge { background: #d1fae5; color: var(--success); }
+
+        .btn-remove {
+            background: #fff1f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .btn-remove:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .empty-slot-msg {
+            color: var(--success);
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .park-form { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 15px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <div class="header">
+            <h1>🅿️ Parking Pro Management</h1>
+            <div class="availability">
+                Available: <span th:text="${10 - (count != null ? count : 0)}">0</span> / 10
+            </div>
+        </div>
+
+        <div class="park-form-container">
+            <form class="park-form" th:action="@{/park}" th:object="${vehicle}" method="post">
+                <input type="text" th:field="*{ownerName}" placeholder="Owner Name" required />
+                <input type="text" th:field="*{plateNumber}" placeholder="Plate Number (e.g. TN-01-AB-1234)" required />
+                <button type="submit" class="park-btn">Park Vehicle</button>
+            </form>
+        </div>
+
+        <div class="grid-container">
+            <div th:each="slot : ${slots}" 
+                 th:classappend="${slot.occupied} ? 'occupied' : 'free'" 
+                 class="slot">
+                
+                <span class="slot-id" th:text="'Slot ' + ${slot.id}">Slot 1</span>
+                
+                <div class="car-info">
+                    <span class="status-badge" th:text="${slot.occupied} ? 'OCCUPIED' : 'AVAILABLE'">STATUS</span>
+                    
+                    <div th:if="${slot.occupied}">
+                        <div class="plate-number" th:text="${slot.vehicle.plateNumber}">TN-01-1234</div>
+                        <div class="owner-name" th:text="${slot.vehicle.ownerName}">Owner Name</div>
+                        <form th:action="@{'/remove/' + ${slot.id}}" method="post">
+                            <button type="submit" class="btn-remove">Release Slot</button>
+                        </form>
+                    </div>
+                    
+                    <div th:unless="${slot.occupied}">
+                        <div class="empty-slot-msg">Ready to Park</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
